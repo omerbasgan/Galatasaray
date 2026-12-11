@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>WeAreGala | Aslanlar Ligi</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --gold:#a47a28;
+ --metal:linear-gradient(120deg,#a0792b,#d9b75e,#f5dfa4,#b58b34);
+ --line:#e7d8b9;
+ --soft:#faf6ed;
+ --text:#423624;
+ --muted:#978970;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{
+ margin:0;
+ background:linear-gradient(150deg,#fff,#faf7ef,#fff);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.app{width:94%;max-width:780px;margin:auto;padding:15px 0 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.brand{
+ font-size:34px;font-weight:900;font-style:italic;
+ letter-spacing:-2px;background:var(--metal);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{font-size:9px;letter-spacing:2px;font-weight:800;color:var(--gold)}
+.gold{color:var(--gold)}
+.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.center{text-align:center}
+h1,h2,h3,p{margin:0}
+h1{font-size:37px;font-weight:900;color:var(--gold)}
+.panel{
+ background:#fff;border:1px solid var(--line);
+ border-radius:21px;padding:17px;margin-top:13px;
+ box-shadow:0 6px 25px #a47a280a;
+}
+.primary{
+ width:100%;border:0;border-radius:13px;padding:15px;
+ background:var(--metal);color:white;font-size:13px;
+ font-weight:900;margin-top:13px;
+ box-shadow:0 5px 15px #a47a2820;
+}
+.secondary{
+ background:#fff;color:var(--gold);border:1px solid var(--line);
+ padding:12px;border-radius:12px;font-size:11px;font-weight:800;
+}
+input{
+ width:100%;padding:16px;border:1px solid var(--line);
+ background:var(--soft);border-radius:13px;outline:none;
+ color:var(--text);margin-top:15px;
+}
+input:focus{border-color:var(--gold)}
+.stage{
+ height:220px;position:relative;overflow:hidden;
+ border:1px solid var(--line);border-radius:24px;
+ background:radial-gradient(ellipse,#fff,#f0e4c8);
+}
+.stage:before{
+ content:"";position:absolute;inset:-100%;
+ background:conic-gradient(transparent,#cba95b25,transparent 25%,transparent 50%,#cba95b25,transparent 75%);
+ animation:rotate 18s linear infinite;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.figure{transform-origin:center;animation:breathe 3s infinite ease-in-out}
+@keyframes breathe{50%{transform:translateY(-5px) scale(1.015)}}
+.eyes{animation:blink 5s infinite}
+@keyframes blink{0%,46%,50%,100%{opacity:1}48%{opacity:.1}}
+.happy .figure{animation:jump .45s 5}
+@keyframes jump{50%{transform:translateY(-12px)}}
+.sad .figure{animation:shake .3s 5}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.calling .figure{animation:breathe .7s infinite}
+.host{
+ position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+ background:#fffffff2;border:1px solid var(--line);
+ border-radius:30px;padding:9px 13px;white-space:nowrap;
+ font-size:9px;font-weight:900;color:var(--gold);
+}
+.live{
+ position:absolute;top:12px;left:12px;
+ color:var(--gold);font-size:9px;font-weight:900;
+}
+.live:before{content:"● ";color:#ce1637;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{
+ border:1px solid var(--line);border-radius:15px;
+ background:var(--soft);padding:13px;
+}
+.stat small{font-size:9px;color:var(--muted);font-weight:800;display:block}
+.stat b{font-size:24px;font-weight:900;color:var(--gold);display:block;margin-top:5px}
+.status{display:flex;justify-content:space-between;gap:8px;color:var(--gold);font-size:11px;font-weight:800}
+.progress{height:5px;background:#eee6d5;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--metal);transition:width .4s}
+.category{text-align:center;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1.3px}
+.timer{
+ position:relative;width:75px;height:75px;margin:12px auto;
+}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:5}
+.timer .track{stroke:#f0e7d5}
+.timer .ring{
+ stroke:#c69b42;stroke-linecap:round;
+ stroke-dasharray:188.5;transition:stroke-dashoffset .1s linear;
+}
+.timerText{
+ position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;color:var(--gold);
+}
+.timerText b{font-size:25px;font-weight:900}
+.timerText small{font-size:8px;font-weight:800}
+.urgent{animation:urgent .6s infinite}
+.urgent .ring{stroke:#d71939}
+.urgent .timerText{color:#d71939}
+@keyframes urgent{50%{transform:scale(1.09)}}
+.question{
+ font-size:19px;line-height:1.5;font-weight:800;
+ text-align:center;padding:13px 0 20px;
+}
+.answers{display:grid;gap:9px}
+.answer{
+ display:flex;align-items:center;gap:12px;text-align:left;
+ min-height:61px;padding:12px;border:1px solid var(--line);
+ border-radius:14px;background:white;color:var(--text);
+ font-size:14px;font-weight:700;width:100%;
+}
+.letter{
+ min-width:34px;height:34px;border-radius:9px;
+ display:grid;place-items:center;background:#f6eedc;
+ color:var(--gold);font-weight:900;
+}
+.answer.selected{background:#f7ecd2;border:2px solid #b38a35;padding:11px}
+.answer.correct{background:#e3f7e9;border-color:#36a563;color:#176237;opacity:1}
+.answer.correct .letter{background:#2c9858;color:white}
+.answer.wrong{background:#fde7e9;border-color:#d74655;color:#a5182b;opacity:1}
+.answer.wrong .letter{background:#c91839;color:white}
+.answer.removed{opacity:.2}
+.jokers{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.joker{
+ border:1px solid var(--line);border-radius:15px;
+ background:linear-gradient(#fff,#faf4e7);
+ color:var(--gold);padding:12px 3px;min-height:82px;
+}
+.joker svg{
+ width:28px;height:28px;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.joker small{display:block;font-size:9px;font-weight:800;margin-top:6px}
+.message{
+ border:1px solid var(--line);border-radius:12px;
+ background:var(--soft);padding:12px;color:var(--gold);
+ font-size:12px;font-weight:600;line-height:1.7;margin-top:12px;
+}
+.step{
+ display:flex;justify-content:space-between;
+ padding:9px 12px;font-size:11px;color:var(--muted);
+ border-radius:9px;margin-top:4px;
+}
+.step.active{background:var(--metal);color:white;font-weight:900}
+.step.passed{background:#e9f7ed;color:#27854b}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#fffffff5;border-top:1px solid var(--line);
+ backdrop-filter:blur(12px);z-index:30;
+ display:flex;justify-content:center;
+ padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+}
+.nav button{
+ border:0;background:none;color:var(--gold);
+ flex:1;max-width:240px;font-size:10px;font-weight:800;
+}
+.nav span{display:block;font-size:22px;margin-bottom:4px}
+.tabs{display:flex;gap:5px;margin:16px 0}
+.tabs button{
+ flex:1;padding:11px 4px;border:1px solid var(--line);
+ background:white;color:var(--gold);border-radius:10px;
+ font-size:10px;font-weight:800;
+}
+.tabs button.active{background:var(--metal);color:white;border-color:transparent}
+.podium{display:flex;align-items:flex-end;gap:7px;margin:20px 0}
+.podiumItem{flex:1;min-width:0;text-align:center}
+.podiumItem .medal{font-size:27px;margin-bottom:7px}
+.avatar{
+ width:44px;height:44px;border-radius:50%;
+ display:grid;place-items:center;margin:auto;
+ background:linear-gradient(130deg,#f3cf59,#b50b30);
+ color:white;font-size:22px;border:2px solid #d9b665;
+}
+.podiumName{
+ font-size:11px;color:var(--gold);font-weight:800;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:8px 0;
+}
+.podiumBlock{
+ border-radius:12px 12px 4px 4px;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;color:var(--gold);background:#f4e9cf;
+ border:1px solid var(--line);
+}
+.podiumBlock b{font-size:20px;font-weight:900}
+.podiumBlock small{font-size:9px;font-weight:800}
+.rankRow{
+ display:flex;align-items:center;gap:9px;padding:12px 0;
+ border-bottom:1px solid #f0e7d5;
+}
+.rankRow.mine{background:#faf4e5;border-radius:10px;padding:12px 6px}
+.rankNo{width:25px;color:var(--gold);font-size:12px;font-weight:900}
+.rankAvatar{
+ width:35px;height:35px;border-radius:50%;display:grid;place-items:center;
+ background:var(--soft);font-size:18px;
+}
+.rankName{flex:1;min-width:0;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.rankName small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.rankScore{color:var(--gold);font-weight:900;font-size:13px}
+.overlay{
+ position:fixed;inset:0;z-index:100;background:#392c1866;
+ backdrop-filter:blur(7px);display:flex;align-items:center;
+ justify-content:center;padding:20px;
+}
+.modal{
+ width:100%;max-width:390px;background:white;border-radius:25px;
+ padding:23px;border:1px solid #d6b96d;text-align:center;
+ animation:pop .3s ease;
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.phoneCircle{
+ position:relative;width:95px;height:95px;border-radius:50%;
+ background:var(--metal);display:grid;place-items:center;
+ margin:30px auto;font-size:40px;color:white;
+}
+.ringing{animation:shake .5s infinite}
+.ringing:before,.ringing:after{
+ content:"";position:absolute;inset:0;border:2px solid #c69b42;
+ border-radius:50%;animation:wave 1.6s infinite;
+}
+.ringing:after{animation-delay:.8s}
+@keyframes wave{to{transform:scale(1.8);opacity:0}}
+.equalizer{display:flex;justify-content:center;align-items:center;gap:5px;height:45px;margin:10px 0}
+.equalizer i{width:5px;height:10px;background:var(--metal);border-radius:8px;animation:eq .6s infinite alternate}
+@keyframes eq{to{height:40px}}
+.chart{display:flex;gap:12px;height:200px;margin:20px 0}
+.chartCol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.chartTrack{height:150px;width:100%;background:#f8f0df;display:flex;align-items:flex-end;border-radius:9px;overflow:hidden}
+.chartBar{height:0;width:100%;background:var(--metal);transition:height 1.5s ease}
+.chartCol b{font-size:12px;color:var(--gold);margin:7px}
+.resultMedal{
+ width:100px;height:100px;border-radius:50%;background:var(--metal);
+ display:grid;place-items:center;font-size:45px;margin:15px auto 20px;
+ box-shadow:0 0 0 7px #f7ecd4;
+}
+.confetti{
+ position:fixed;top:-20px;width:8px;height:13px;
+ z-index:200;pointer-events:none;animation:fall 3s linear forwards;
+}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+footer{text-align:center;font-size:9px;color:var(--gold);letter-spacing:2px;margin-top:22px}
+@media(min-width:650px){
+ .answers{grid-template-columns:1fr 1fr}
+ .stage{height:270px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<header>
+ <div>
+  <div class="brand">WeAreGala</div>
+  <div class="subtitle">FANATİK BİLGİ YARIŞMASI</div>
+ </div>
+ <button class="secondary" id="soundBtn" onclick="toggleSound()">🔊</button>
+</header>
+
+<div class="stage" id="stage">
+ <div class="live">BASGAN İLE YARIŞMA</div>
+ <svg viewBox="0 0 360 250">
+ <defs>
+  <linearGradient id="hood">
+   <stop stop-color="#ffdf55"/>
+   <stop offset=".49" stop-color="#ba7d09"/>
+   <stop offset=".51" stop-color="#e31940"/>
+   <stop offset="1" stop-color="#65051b"/>
+  </linearGradient>
+  <linearGradient id="metal">
+   <stop stop-color="#a47a2c"/>
+   <stop offset=".5" stop-color="#fff1b4"/>
+   <stop offset="1" stop-color="#a47a2c"/>
+  </linearGradient>
+  <radialGradient id="face">
+   <stop stop-color="#2c202a"/>
+   <stop offset="1" stop-color="#050407"/>
+  </radialGradient>
+ </defs>
+ <g fill="none" stroke="#c3a15a">
+  <ellipse cx="180" cy="218" rx="154" ry="24" opacity=".3"/>
+  <ellipse cx="180" cy="218" rx="122" ry="16" opacity=".6"/>
+  <circle cx="180" cy="115" r="100" opacity=".3" stroke-dasharray="4 8"/>
+  <circle cx="180" cy="115" r="90" opacity=".25"/>
+ </g>
+ <g class="figure">
+  <path d="M90 212 Q94 153 137 139 L223 139 Q266 153 270 212Z" fill="url(#hood)" stroke="url(#metal)" stroke-width="2"/>
+  <path d="M128 139 Q103 83 132 44 Q180 1 228 44 Q257 83 232 139 L208 163 L152 163Z" fill="url(#hood)" stroke="url(#metal)" stroke-width="2.5"/>
+  <path d="M143 129 Q119 78 153 48 Q180 29 207 48 Q241 78 217 129 L198 149 L162 149Z" fill="url(#face)" stroke="#ad8036"/>
+  <g class="eyes" stroke="#ffdc79" stroke-width="3.5" stroke-linecap="round">
+   <path d="M151 94 L169 100 M191 100 L209 94"/>
+  </g>
+  <path d="M155 150 L148 190 M205 150 L212 190" stroke="#ffe8ae" stroke-width="2"/>
+  <text x="180" y="185" fill="#fff4c9" font-size="21" font-weight="900" text-anchor="middle" letter-spacing="3">BASGAN</text>
+  <path d="M150 199 L210 199" stroke="#ffdd84" opacity=".5"/>
+ </g>
+ </svg>
+ <div class="host" id="host">ASLANLAR LİGİNE HOŞ GELDİN</div>
+</div>
+
+<section id="login" class="panel center">
+ <h2 class="gold">Aslanlar Ligine Katıl</h2>
+ <p class="muted" style="margin-top:10px">
+ Yarışmacı adını belirle. E-posta ve şifre gerekmez.
+ </p>
+ <input id="nameInput" maxlength="25" placeholder="Yarışmacı adın">
+ <button class="primary" id="loginBtn" onclick="register()">LİGE KATIL</button>
+ <div class="message" id="loginStatus">Firebase bağlantısı hazırlanıyor...</div>
+</section>
+
+<section id="home" class="panel center" hidden>
+ <div class="category">ASLANLAR LİGİ</div>
+ <h1 style="margin:12px 0">10.000 PUAN</h1>
+ <h3 class="gold" id="welcome"></h3>
+ <p class="muted" style="margin-top:10px">
+ Galatasaray bilgini kanıtla, rakiplerini geç ve zirveye ulaş!
+ </p>
+ <div class="stats">
+  <div class="stat"><small>SORU</small><b>15</b></div>
+  <div class="stat"><small>JOKER</small><b>4</b></div>
+  <div class="stat"><small>SORU HAVUZU</small><b id="bankCount">0</b></div>
+  <div class="stat"><small>REKORUN</small><b id="record">0</b></div>
+ </div>
+ <button class="primary" onclick="startGame()">YARIŞMAYA BAŞLA</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="showLeague()">🏆 PUAN TABLOSU</button>
+</section>
+
+<section id="game" hidden>
+ <div class="stats">
+  <div class="stat"><small>TOPLAM PUAN</small><b id="score">0</b></div>
+  <div class="stat"><small>DOĞRU SERİSİ</small><b id="streak">🔥 0</b></div>
+ </div>
+ <div class="panel">
+  <div class="status">
+   <span id="qNumber"></span>
+   <span id="qPoint"></span>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="category" id="level"></div>
+
+  <div class="timer" id="timer">
+   <svg viewBox="0 0 70 70">
+    <circle class="track" cx="35" cy="35" r="30"/>
+    <circle class="ring" id="ring" cx="35" cy="35" r="30"/>
+   </svg>
+   <div class="timerText"><b id="seconds">45</b><small>SANİYE</small></div>
+  </div>
+
+  <div class="category" id="category"></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+
+  <button class="primary" id="confirmBtn" onclick="confirmAnswer()" disabled>SON KARARIM</button>
+  <div class="message" id="message" hidden></div>
+  <button class="primary" id="nextBtn" onclick="nextQuestion()" hidden>SONRAKİ SORU →</button>
+
+  <div class="category" style="margin-top:22px">JOKER HAKLARIN</div>
+
+  <div class="jokers">
+   <button class="joker" id="jHalf" onclick="half()">
+    <b style="font-size:21px">50:50</b>
+    <small>Yarı yarıya</small>
+   </button>
+   <button class="joker" id="jAudience" onclick="audience()">
+    <svg viewBox="0 0 24 24">
+     <circle cx="12" cy="6" r="3"/>
+     <path d="M6 19v-3a6 6 0 0 1 12 0v3M2 19v-3a4 4 0 0 1 3-4M22 19v-3a4 4 0 0 0-3-4M4 7a2.5 2.5 0 0 0 0 5M20 7a2.5 2.5 0 0 1 0 5"/>
+    </svg>
+    <small>Seyirci</small>
+   </button>
+   <button class="joker" id="jPhone" onclick="phone()">
+    <svg viewBox="0 0 24 24">
+     <path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2zM15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2"/>
+    </svg>
+    <small>Telefon</small>
+   </button>
+   <button class="joker" id="jChange" onclick="changeQuestion()">
+    <svg viewBox="0 0 24 24">
+     <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 15 4M19 16a8 8 0 0 1-15-4"/>
+    </svg>
+    <small>Değiştir</small>
+   </button>
+  </div>
+
+  <button class="secondary" id="withdrawBtn" style="width:100%;margin-top:15px" onclick="withdraw()">YARIŞMADAN ÇEKİL</button>
+ </div>
+
+ <div class="panel">
+  <div class="status"><span>PUAN MERDİVENİ</span><span>15 SEVİYE</span></div>
+  <div id="ladder"></div>
+ </div>
+</section>
+
+<section id="league" class="panel" hidden>
+ <div class="center">
+  <div style="font-size:38px">🏆</div>
+  <h2 class="gold">ASLANLAR LİGİ</h2>
+  <p class="muted">WeAreGala'nın en iyi yarışmacıları</p>
+ </div>
+
+ <div class="tabs">
+  <button id="tabWeek" onclick="setPeriod('week')">HAFTALIK</button>
+  <button id="tabMonth" onclick="setPeriod('month')">AYLIK</button>
+  <button id="tabAll" onclick="setPeriod('all')">TÜM ZAMANLAR</button>
+ </div>
+
+ <div class="muted center" id="leagueStatus">Sıralama yükleniyor...</div>
+ <div class="podium" id="podium"></div>
+ <div id="rankList"></div>
+ <div class="message center" id="myRank">Henüz puanın yok.</div>
+ <button class="primary" onclick="showHome()">YARIŞMAYA DÖN</button>
+</section>
+
+<section id="result" class="panel center" hidden>
+ <div class="resultMedal" id="resultIcon">🏆</div>
+ <div class="category">KAZANDIĞIN RÜTBE</div>
+ <h2 class="gold" id="resultRank" style="margin:12px 0"></h2>
+ <h1 id="resultScore">0</h1>
+ <div class="category">TOPLAM PUAN</div>
+ <p class="muted" id="resultText" style="margin:15px 0"></p>
+ <div class="message" id="saveStatus"></div>
+ <button class="primary" onclick="showLeague()">🏆 PUAN TABLOSUNU GÖR</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="startGame()">TEKRAR YARIŞ</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="shareResult()">SONUCUMU PAYLAŞ</button>
+</section>
+
+<footer>WEAREGALA • GSHD EXCLUSIVE • BASGAN</footer>
+</div>
+
+<nav class="nav" id="nav" hidden>
+ <button onclick="showHome()"><span>⌂</span>ANA MENÜ</button>
+ <button onclick="startGame()"><span>🦁</span>YARIŞMA</button>
+ <button onclick="showLeague()"><span>🏆</span>ASLANLAR LİGİ</button>
+</nav>
+
+<div class="overlay" id="phoneModal" hidden>
+ <div class="modal">
+  <h2 class="gold">TELEFON JOKERİ</h2>
+  <p class="muted">BASGAN'ın futbol uzmanı</p>
+  <div class="phoneCircle ringing" id="phoneCircle">☎</div>
+  <h3 class="gold" id="phoneStatus">Aranıyor...</h3>
+  <div class="equalizer" id="equalizer" hidden>
+   <i style="animation-delay:.1s"></i>
+   <i style="animation-delay:.4s"></i>
+   <i style="animation-delay:.2s"></i>
+   <i style="animation-delay:.5s"></i>
+   <i style="animation-delay:.3s"></i>
+   <i style="animation-delay:.6s"></i>
+  </div>
+  <div class="message" id="phoneAnswer" hidden></div>
+  <p class="muted" style="margin-top:10px">Simüle telefon görüşmesi</p>
+  <button class="primary" id="phoneClose" onclick="closeModal()" disabled>GÖRÜŞMEYİ BİTİR</button>
+ </div>
+</div>
+
+<div class="overlay" id="audienceModal" hidden>
+ <div class="modal">
+  <h2 class="gold">SEYİRCİYE SOR</h2>
+  <p class="muted" id="audienceStatus">Tribün oy kullanıyor...</p>
+  <div class="chart" id="chart"></div>
+  <div class="message" id="audienceAnswer" hidden></div>
+  <p class="muted" style="margin-top:10px">Simüle seyirci oylaması</p>
+  <button class="primary" id="audienceClose" onclick="closeModal()" disabled>YARIŞMAYA DÖN</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("tr-TR");
+
+const firebaseConfig={
+ apiKey:"AIzaSyDKO1Ad8yZbXIU7ucAJ2BdN-KzRtM94Ghc",
+ authDomain:"gshd-160b0.firebaseapp.com",
+ databaseURL:"https://gshd-160b0-default-rtdb.firebaseio.com/",
+ projectId:"gshd-160b0",
+ storageBucket:"gshd-160b0.firebasestorage.app",
+ messagingSenderId:"173069154492",
+ appId:"1:173069154492:web:886b0de8b0c8fdddcc78b9"
+};
+
+let db,auth,uid="",player=null;
+let ready=false,leagueRef=null,period="all";
+let serverOffset=0;
+
+const ROOT="wearegalaQuiz";
+
+function now(){
+ return Date.now()+serverOffset;
+}
+
+function escapeHTML(s){
+ const el=document.createElement("div");
+ el.textContent=String(s);
+ return el.innerHTML;
+}
+
+function screen(id){
+ ["login","home","game","league","result"].forEach(k=>{
+  $(k).hidden=k!==id;
+ });
+ $("nav").hidden=!player||id==="game";
+ if(id!=="league")detachLeague();
+ window.scrollTo(0,0);
+}
+
+function detachLeague(){
+ if(leagueRef){
+  leagueRef.off();
+  leagueRef=null;
+ }
+}
+
+async function init(){
+ $("loginBtn").disabled=true;
+
+ try{
+  firebase.initializeApp(firebaseConfig,"wearegala");
+  const app=firebase.app("wearegala");
+
+  auth=app.auth();
+  db=app.database();
+
+  db.ref(".info/serverTimeOffset").on("value",s=>{
+   serverOffset=Number(s.val())||0;
+  });
+
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+  auth.onAuthStateChanged(async user=>{
+   try{
+    if(!user){
+     await auth.signInAnonymously();
+     return;
+    }
+
+    uid=user.uid;
+
+    const snap=await db.ref(ROOT+"/users/"+uid).once("value");
+
+    ready=true;
+
+    if(snap.exists()){
+     player=snap.val();
+     showHome();
+    }else{
+     $("loginBtn").disabled=false;
+     $("loginStatus").textContent="Bağlantı hazır. Yarışmacı adını yaz.";
+    }
+
+   }catch(e){
+    $("loginStatus").textContent="Bağlantı hatası: "+e.message;
+   }
+  });
+
+ }catch(e){
+  $("loginStatus").textContent="Firebase hatası: "+e.message;
+ }
+}
+
+async function register(){
+ if(!ready||!uid)return;
+
+ const name=$("nameInput").value.trim();
+
+ if(name.length<2||name.length>25){
+  $("loginStatus").textContent="2–25 karakter arasında bir isim yaz.";
+  return;
+ }
+
+ $("loginBtn").disabled=true;
+ $("loginStatus").textContent="Yarışmacı kaydediliyor...";
+
+ try{
+  await db.ref(ROOT+"/users/"+uid).set({
+   name,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  player={name};
+  showHome();
+
+ }catch(e){
+  $("loginStatus").textContent="Kayıt hatası: "+e.message;
+  $("loginBtn").disabled=false;
+ }
+}
+
+// SORU HAVUZU
+// Kategori, soru, doğru cevap, üç yanlış cevap
+
+const BANK=[
+[
+["TARİH","Galatasaray hangi yıl kuruldu?","1905","1903","1907","1910"],
+["AVRUPA","2000 UEFA Kupası finalindeki rakip kimdi?","Arsenal","Chelsea","Liverpool","Leeds United"],
+["TRANSFER","Muslera Galatasaray'a hangi kulüpten geldi?","Lazio","Roma","Parma","Napoli"],
+["LAKAP","Taçsız Kral kimdir?","Metin Oktay","Tanju Çolak","Gündüz Kılıç","Hakan Şükür"],
+["FORMA","Sneijder Galatasaray'da hangi numarayla özdeşleşti?","10","8","11","23"],
+["MİLLİYET","Johan Elmander hangi ülkenin futbolcusudur?","İsveç","Norveç","Danimarka","Finlandiya"],
+["KUPA","2000 UEFA Süper Kupa finalinde iki golü kim attı?","Mario Jardel","Hagi","Arif Erdem","Hakan Şükür"],
+["TEKNİK DİREKTÖR","2000 UEFA Süper Kupa zaferinde teknik direktör kimdi?","Mircea Lucescu","Fatih Terim","Eric Gerets","Mustafa Denizli"],
+["STADYUM","2000 UEFA Kupası finali hangi statta oynandı?","Parken","Wembley","San Siro","De Kuip"],
+["TRANSFER","Felipe Melo ilk olarak hangi kulüpten geldi?","Juventus","Inter","Roma","Milan"],
+["AVRUPA","2012-13 Şampiyonlar Ligi çeyrek finalindeki rakip kimdi?","Real Madrid","Barcelona","Chelsea","Bayern Münih"],
+["GOL KRALLIĞI","2017-18 sezonunda Galatasaray'ın gol kralı kimdi?","Bafétimbi Gomis","Burak Yılmaz","Mbaye Diagne","Mauro Icardi"],
+["KULÜP TARİHİ","Galatasaray'ın ilk başkanı kimdir?","Ali Sami Yen","Yusuf Ziya Öniş","Gündüz Kılıç","Selahattin Beyazıt"],
+["FORMA","Harry Kewell hangi forma numarasıyla özdeşleşti?","19","7","11","10"],
+["AVRUPA","2000 UEFA Kupası finalindeki son penaltıyı kim attı?","Gheorghe Popescu","Hakan Şükür","Ümit Davala","Ergün Penbe"]
+],
+[
+["TRANSFER","Elano hangi İngiliz kulübünden geldi?","Manchester City","Everton","Chelsea","Liverpool"],
+["AVRUPA","2000 UEFA Kupası yarı finalindeki rakip kimdi?","Leeds United","Bologna","Mallorca","Dortmund"],
+["KADRO","Hangisi 2000 UEFA Kupası finalinin ilk 11'inde yoktu?","Mario Jardel","Taffarel","Hagi","Popescu"],
+["KRONOLOJİ","Hangisi Galatasaray'a en son transfer oldu?","Didier Drogba","Harry Kewell","Milan Baroš","Felipe Melo"],
+["MİLLİYET","Shabani Nonda hangi ülkenin milli takımında oynadı?","Demokratik Kongo Cumhuriyeti","Burundi","Kamerun","Senegal"],
+["TEKNİK DİREKTÖR","2005-06 şampiyonluğunda teknik direktör kimdi?","Eric Gerets","Fatih Terim","Lucescu","Feldkamp"],
+["ORTAK TAKIM","Hangi ikili hem Liverpool hem Galatasaray forması giydi?","Kewell ve Baroš","Drogba ve Sneijder","Elano ve Lincoln","Hagi ve Popescu"],
+["TRANSFER","Abdul Kader Keïta hangi kulüpten geldi?","Lyon","Lille","Monaco","Marsilya"],
+["KARİYER","Galatasaray'dan Valencia'ya transfer olan Rumen forvet kimdi?","Adrian Ilie","Florin Bratu","Filipescu","Hagi"],
+["STADYUM","2011 yeni stat açılışındaki rakip kimdi?","Ajax","PSV","Feyenoord","Anderlecht"],
+["GOL KRALLIĞI","2008-09 Süper Lig gol kralı kimdi?","Milan Baroš","Nonda","Kewell","Ümit Karan"],
+["AVRUPA","2012-13 Şampiyonlar Ligi son 16 turundaki rakip kimdi?","Schalke 04","Dortmund","Porto","Leverkusen"],
+["MİLLİYET","Tobias Linderoth hangi ülkenin milli takımında oynadı?","İsveç","Danimarka","Fransa","İsviçre"],
+["KARİYER","Hem Arsenal hem Galatasaray forması giyen Fildişi Sahilli kimdir?","Emmanuel Eboué","Drogba","Keïta","Zaha"],
+["KRONOLOJİ","Hangisi Galatasaray'a daha önce geldi?","Hagi","Sneijder","Drogba","Melo"]
+],
+[
+["AVRUPA","1988-89 Avrupa Şampiyon Kulüpler Kupası yarı finalindeki rakip kimdi?","Steaua Bükreş","Monaco","PSV","Neuchâtel Xamax"],
+["TRANSFER","Lincoln hangi Alman kulübünden geldi?","Schalke 04","Kaiserslautern","Hamburg","Werder Bremen"],
+["MİLLİYET","Abel Xavier hangi milli takımda oynadı?","Portekiz","Mozambik","Angola","Brezilya"],
+["KRONOLOJİ","Hangisi Galatasaray'a en erken geldi?","Mondragón","Rigobert Song","Lincoln","Nonda"],
+["KADRO","2000 UEFA Kupası finalinde ilk 11'de oynayan isim hangisidir?","Okan Buruk","Mario Jardel","Emre Aşık","Ümit Karan"],
+["UNUTULMAZ MAÇ","2013 Schalke deplasmanında 3-2 kazanılan maçın son golünü kim attı?","Umut Bulut","Burak Yılmaz","Hamit Altıntop","Drogba"],
+["TRANSFER","Marcelo Carrusca hangi kulüpten geldi?","Estudiantes","River Plate","Boca Juniors","Racing"],
+["TEKNİK DİREKTÖR","1988-89 Avrupa yarı final başarısında teknik direktör kimdi?","Mustafa Denizli","Jupp Derwall","Fatih Terim","Feldkamp"],
+["AVRUPA","2000 UEFA Kupası çeyrek finalinde hangi takım elendi?","Mallorca","Bologna","Leeds United","Dortmund"],
+["KARİYER","Hem Parma hem Galatasaray'da kalecilik yapan Brezilyalı kimdir?","Taffarel","Dida","Marcos","Júlio César"],
+["TRANSFER","Juan Pablo Pino hangi kulüpten geldi?","Monaco","Lyon","Bordeaux","Lille"],
+["MİLLİYET","Lorik Cana hangi milli takımda oynadı?","Arnavutluk","Kosova","Fransa","İsviçre"],
+["ORTAK TAKIM","Hangi ikili hem Everton hem Galatasaray forması giydi?","Abel Xavier ve Lucas Neill","Kewell ve Baroš","Elano ve Lincoln","Melo ve Fernando"],
+["AVRUPA","2012-13 Şampiyonlar Ligi grubunda hangi takım yoktu?","Porto","Manchester United","Braga","CFR Cluj"],
+["REKOR","Tanju Çolak Avrupa Altın Ayakkabı ödülünü hangi sezon kazandı?","1987-88","1986-87","1988-89","1990-91"]
+],
+[
+["AVRUPA","1999-2000 UEFA Kupası'ndaki ilk rakip kimdi?","Bologna","Mallorca","Leeds United","Dortmund"],
+["TRANSFER","Reinhard Stumpf hangi Alman kulübünden geldi?","Kaiserslautern","Hamburg","Köln","Bayern Münih"],
+["KRONOLOJİ","Hangisi Galatasaray'a daha erken geldi?","Dean Saunders","Hagi","Popescu","Taffarel"],
+["STADYUM","2000 UEFA Süper Kupa finali hangi statta oynandı?","II. Louis","Parken","Camp Nou","Wembley"],
+["KARİYER","Galatasaray'dan Real Betis'e giden Rumen savunmacı kimdir?","Iulian Filipescu","Adrian Ilie","Popescu","Florin Bratu"],
+["TRANSFER","Tobias Linderoth hangi kulüpten geldi?","Kopenhag","Everton","Elfsborg","Rangers"],
+["AVRUPA","1988-89 sezonunda Neuchâtel Xamax'tan sonraki rakip kimdi?","Monaco","PSV","Steaua Bükreş","Benfica"],
+["MİLLİYET","Norman Mapeza hangi milli takımda oynadı?","Zimbabve","Zambiya","Gana","Güney Afrika"],
+["TEKNİK DİREKTÖR","1992-93 şampiyonluğunda teknik direktör kimdi?","Karl-Heinz Feldkamp","Reiner Hollmann","Mustafa Denizli","Jupp Derwall"],
+["TRANSFER","Falko Götz Galatasaray'a hangi kulüpten geldi?","Köln","Hamburg","Bayern Münih","Dortmund"],
+["AVRUPA","2000 UEFA Kupası Leeds United deplasmanının skoru neydi?","2-2","1-1","0-0","3-3"],
+["KARİYER","Hem Rangers hem Barcelona hem Galatasaray forması giyen Hollandalı kimdir?","Frank de Boer","Ronald de Boer","Jaap Stam","Van Bronckhorst"],
+["TRANSFER","Marek Heinz hangi Alman kulübünden geldi?","Borussia Mönchengladbach","Hamburg","Köln","Schalke"],
+["KULÜP TARİHİ","Galatasaray'ın kurucularından ve ilk başkanı olan kişi kimdir?","Ali Sami Yen","Metin Oktay","Gündüz Kılıç","Yusuf Ziya Öniş"],
+["AVRUPA","Galatasaray 2000 UEFA Süper Kupa finalini hangi takıma karşı kazandı?","Real Madrid","Valencia","Barcelona","Manchester United"]
+],
+[
+["AVRUPA","1999-2000 UEFA Kupası Bologna deplasmanının skoru neydi?","1-1","0-0","2-2","3-3"],
+["TRANSFER","Florin Bratu hangi Rumen kulübünden geldi?","Rapid Bükreş","Steaua Bükreş","Dinamo Bükreş","CFR Cluj"],
+["KRONOLOJİ","Hangisi Galatasaray'a en erken geldi?","Norman Mapeza","Dean Saunders","Hagi","Filipescu"],
+["AVRUPA","1988-89 Avrupa Şampiyon Kulüpler Kupası ilk turundaki rakip kimdi?","Rapid Wien","Monaco","PSV","Neuchâtel Xamax"],
+["KARİYER","Daha sonra Adelaide United'da oynayan Arjantinli Galatasaray futbolcusu kimdir?","Marcelo Carrusca","Lucas Biglia","Fernando Gago","Cristian Ledesma"],
+["TEKNİK DİREKTÖR","1993-94 şampiyonluğunda teknik direktör kimdi?","Reiner Hollmann","Feldkamp","Mustafa Denizli","Fatih Terim"],
+["TRANSFER","Saša Ilić hangi kulüpten geldi?","Partizan","Kızılyıldız","Dinamo Zagreb","Salzburg"],
+["AVRUPA","1999-2000 UEFA Kupası Dortmund deplasmanında Galatasaray kaç kaç kazandı?","2-0","2-1","3-1","1-0"],
+["KARİYER","Hem Liverpool hem Aston Villa hem Galatasaray'da oynayan Galli forvet kimdir?","Dean Saunders","Ian Rush","John Hartson","Craig Bellamy"],
+["TARİH","1986-87 şampiyonluğuyla kaç yıllık hasret sona erdi?","14","10","12","16"],
+["TRANSFER","Iulian Filipescu hangi Rumen kulübünden geldi?","Steaua Bükreş","Rapid Bükreş","Dinamo Bükreş","Craiova"],
+["AVRUPA","1988-89 sezonunda Neuchâtel Xamax deplasmanında alınan yenilginin skoru neydi?","3-0","2-0","4-0","3-1"],
+["KARİYER","PSG ve Bordeaux forması da giymiş Brezilyalı Galatasaray forveti kimdir?","Christian","Mario Jardel","Fabio Pinto","Jo"],
+["TEKNİK DİREKTÖR","1986-87 şampiyonluğunda teknik direktör kimdi?","Jupp Derwall","Mustafa Denizli","Feldkamp","Brian Birch"],
+["AVRUPA","2000 UEFA Kupası Mallorca deplasmanında Galatasaray kaç kaç kazandı?","4-1","3-1","2-0","3-0"]
+]
+];
+
+const POINTS=[
+100,100,100,
+200,200,200,
+500,500,500,
+800,800,800,
+1500,1500,2200
+];
+
+const LEVELS=[
+"SIKI TARAFTAR",
+"FANATİK ASLAN",
+"GALATASARAY UZMANI",
+"GALATASARAY PROFESÖRÜ",
+"YAŞAYAN EFSANE"
+];
+
+const TIMES=[45,40,35,30,25];
+
+let questions=[],used=new Set(),options=[],removed=[];
+let current,index=0,selected=-1,score=0,correctCount=0;
+let playing=false,locked=false,modalOpen=false;
+let jokers={},clock=null,remaining=0,deadline=0,totalTime=45;
+let round=0,pending=[],lastTick=-1,startedAt=0;
+let sound=true,audio=null,lastResult=null,saving=false;
+
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function later(fn,ms){
+ const token=round;
+ pending.push(setTimeout(()=>{
+  if(token===round)fn();
+ },ms));
+}
+
+function clearPending(){
+ pending.forEach(clearTimeout);
+ pending=[];
+}
+
+function host(text){
+ $("host").textContent=text;
+}
+
+function react(type){
+ $("stage").classList.remove("happy","sad","calling");
+ void $("stage").offsetWidth;
+ if(type)$("stage").classList.add(type);
+}
+
+function message(text){
+ $("message").hidden=false;
+ $("message").textContent=text;
+}
+
+function tone(freq,duration=.15,delay=0,type="sine",volume=.07){
+ if(!sound)return;
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==="suspended")audio.resume();
+
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+  const t=audio.currentTime+delay;
+
+  o.type=type;
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(.001,t);
+  g.gain.exponentialRampToValueAtTime(volume,t+.015);
+  g.gain.exponentialRampToValueAtTime(.001,t+duration);
+
+  o.connect(g);
+  g.connect(audio.destination);
+  o.start(t);
+  o.stop(t+duration+.03);
+ }catch(e){}
+}
+
+function effect(type){
+ if(type==="correct"){
+  [523,659,784,1047].forEach((f,i)=>tone(f,.45,i*.12,"sine",.1));
+ }else if(type==="wrong"){
+  tone(220,.55,0,"triangle",.1);
+  tone(147,.65,.22,"triangle",.1);
+  tone(98,.75,.45,"triangle",.08);
+ }else if(type==="ring"){
+  tone(440,.25);
+  tone(480,.25,.3);
+ }else if(type==="tick"){
+  tone(800,.07,0,"sine",.035);
+ }else if(type==="tension"){
+  [100,120,100,140,100].forEach((f,i)=>tone(f,.3,i*.3,"triangle",.06));
+ }else tone(650,.08);
+}
+
+function speak(text){
+ if(!sound||!("speechSynthesis" in window))return;
+ try{
+  speechSynthesis.cancel();
+  const v=new SpeechSynthesisUtterance(text);
+  v.lang="tr-TR";
+  v.rate=.95;
+  v.pitch=.9;
+  const tr=speechSynthesis.getVoices().find(x=>x.lang.startsWith("tr"));
+  if(tr)v.voice=tr;
+  speechSynthesis.speak(v);
+ }catch(e){}
+}
+
+function toggleSound(){
+ sound=!sound;
+ $("soundBtn").textContent=sound?"🔊":"🔇";
+ if(!sound){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(audio)audio.suspend();
+ }else{
+  if(audio)audio.resume();
+  effect("click");
+ }
+}
+
+function buildQuestions(){
+ const list=[],counts={};
+
+ BANK.forEach(group=>{
+  const pool=shuffle(group);
+
+  for(let i=0;i<3;i++){
+   const prev=list.length?list[list.length-1][0]:"";
+   pool.sort((a,b)=>{
+    const val=q=>(counts[q[0]]||0)*2+(q[0]===prev?20:0);
+    return val(a)-val(b);
+   });
+
+   const q=pool.shift();
+   list.push(q);
+   counts[q[0]]=(counts[q[0]]||0)+1;
+  }
+ });
+
+ return list;
+}
+
+async function showHome(){
+ if(!player||playing)return;
+
+ screen("home");
+ react("");
+ host("YENİ BİR REKORA HAZIR MISIN?");
+ $("welcome").textContent="Hoş geldin, "+player.name;
+ $("bankCount").textContent=BANK.flat().length;
+
+ try{
+  const s=await db.ref(ROOT+"/scores/all/"+uid).once("value");
+  $("record").textContent=fmt(s.exists()?s.val().score:0);
+ }catch(e){
+  $("record").textContent="—";
+ }
+}
+
+function startGame(){
+ if(!player||playing||saving)return;
+
+ round++;
+ clearPending();
+ stopClock();
+
+ questions=buildQuestions();
+ used=new Set(questions.map(q=>q[1]));
+
+ index=0;
+ score=0;
+ correctCount=0;
+ startedAt=now();
+ playing=true;
+ modalOpen=false;
+
+ jokers={Half:true,Audience:true,Phone:true,Change:true};
+
+ $("phoneModal").hidden=true;
+ $("audienceModal").hidden=true;
+
+ screen("game");
+ effect("correct");
+ loadQuestion();
+}
+
+function loadQuestion(){
+ stopClock();
+
+ selected=-1;
+ locked=false;
+ removed=[];
+
+ current=questions[index];
+ options=shuffle(current.slice(2));
+
+ $("score").textContent=fmt(score);
+ $("streak").textContent="🔥 "+correctCount;
+ $("qNumber").textContent="SORU "+String(index+1).padStart(2,"0")+" / 15";
+ $("qPoint").textContent="+"+fmt(POINTS[index])+" PUAN";
+ $("progress").style.width=((index+1)/15*100)+"%";
+ $("level").textContent=LEVELS[Math.floor(index/3)];
+ $("category").textContent=current[0];
+ $("question").textContent=current[1];
+
+ $("message").hidden=true;
+ $("nextBtn").hidden=true;
+ $("confirmBtn").hidden=false;
+ $("confirmBtn").disabled=true;
+ $("confirmBtn").textContent="SON KARARIM";
+ $("withdrawBtn").disabled=false;
+
+ react("");
+ host(index===14?"10.000 PUAN İÇİN SON SORU!":"DİKKATLİ DÜŞÜN ASLAN!");
+
+ renderAnswers();
+ updateJokers();
+ renderLadder();
+
+ totalTime=TIMES[Math.floor(index/3)];
+ remaining=totalTime*1000;
+ lastTick=-1;
+
+ startClock();
+}
+
+function startClock(){
+ stopClock();
+
+ if(!playing||locked||modalOpen)return;
+
+ deadline=Date.now()+remaining;
+ updateClock();
+
+ if(!locked)clock=setInterval(updateClock,80);
+}
+
+function stopClock(){
+ clearInterval(clock);
+ clock=null;
+}
+
+function pauseClock(){
+ if(clock!==null)remaining=Math.max(0,deadline-Date.now());
+ stopClock();
+}
+
+function updateClock(){
+ if(locked||modalOpen||!playing)return;
+
+ remaining=Math.max(0,deadline-Date.now());
+
+ const sec=Math.ceil(remaining/1000);
+ $("seconds").textContent=sec;
+ $("ring").style.strokeDashoffset=188.5*(1-remaining/(totalTime*1000));
+
+ $("timer").classList.toggle("urgent",sec<=10);
+
+ if(sec<=10&&sec>0&&sec!==lastTick)effect("tick");
+
+ lastTick=sec;
+
+ if(remaining<=0)timeUp();
+}
+
+function timeUp(){
+ if(locked||!playing)return;
+
+ locked=true;
+ stopClock();
+ $("timer").classList.remove("urgent");
+
+ renderAnswers();
+ updateJokers();
+
+ $("confirmBtn").disabled=true;
+ $("withdrawBtn").disabled=true;
+
+ $("answers").children[options.indexOf(current[2])].classList.add("correct");
+
+ effect("wrong");
+ react("sad");
+ speak("Süre doldu.");
+ host("MAALESEF SÜRE DOLDU");
+ message("Süre doldu! Doğru cevap: "+current[2]);
+
+ later(()=>finish("Süren doldu."),2500);
+}
+
+function renderAnswers(){
+ $("answers").innerHTML="";
+
+ options.forEach((name,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+
+  if(selected===i)b.classList.add("selected");
+  if(removed.includes(i))b.classList.add("removed");
+
+  const letter=document.createElement("span");
+  letter.className="letter";
+  letter.textContent="ABCD"[i];
+
+  const text=document.createElement("span");
+  text.textContent=removed.includes(i)?"—":name;
+
+  b.append(letter,text);
+  b.disabled=locked||modalOpen||removed.includes(i);
+  b.onclick=()=>selectAnswer(i);
+
+  $("answers").appendChild(b);
+ });
+}
+
+function selectAnswer(i){
+ if(locked||modalOpen||removed.includes(i))return;
+
+ selected=i;
+ renderAnswers();
+
+ $("confirmBtn").disabled=false;
+ host("SON KARARIN MI?");
+ effect("click");
+}
+
+function updateJokers(){
+ Object.keys(jokers).forEach(k=>{
+  $("j"+k).disabled=!jokers[k]||locked||modalOpen;
+ });
+}
+
+function confirmAnswer(){
+ if(selected<0||locked||modalOpen||!playing)return;
+
+ pauseClock();
+ locked=true;
+
+ $("timer").classList.remove("urgent");
+ $("confirmBtn").disabled=true;
+ $("confirmBtn").textContent="CEVAP KİLİTLENDİ...";
+ $("withdrawBtn").disabled=true;
+
+ renderAnswers();
+ updateJokers();
+
+ effect("tension");
+ host("BAKALIM DOĞRU CEVAP MI?");
+
+ later(()=>{
+  const correct=options.indexOf(current[2]);
+  const buttons=$("answers").children;
+
+  buttons[correct].classList.add("correct");
+
+  if(selected===correct){
+
+   score+=POINTS[index];
+   correctCount++;
+
+   $("score").textContent=fmt(score);
+   $("streak").textContent="🔥 "+correctCount;
+
+   react("happy");
+   effect("correct");
+   speak("Doğru cevap. Tebrikler Aslan!");
+   host("TEBRİKLER ASLAN!");
+
+   $("confirmBtn").hidden=true;
+   message("Doğru cevap! +"+fmt(POINTS[index])+" puan");
+
+   confetti(index===14?100:22);
+
+   if(index===14){
+    later(()=>finish("Tüm soruları doğru bildin!"),2500);
+   }else{
+    $("nextBtn").hidden=false;
+   }
+
+  }else{
+
+   buttons[selected].classList.add("wrong");
+
+   react("sad");
+   effect("wrong");
+   speak("Maalesef yanlış cevap.");
+
+   host("MAALESEF YANLIŞ CEVAP");
+   message("Doğru cevap: "+current[2]);
+   $("confirmBtn").textContent="YANLIŞ CEVAP";
+
+   later(()=>finish("Yanlış cevap verdin."),3000);
+  }
+
+ },1900);
+}
+
+function nextQuestion(){
+ if(!playing||!locked||$("nextBtn").hidden)return;
+ index++;
+ loadQuestion();
+}
+
+function withdraw(){
+ if(!playing||locked||modalOpen)return;
+
+ pauseClock();
+
+ if(confirm("Kazandığın puanlarla çekilmek istiyor musun?")){
+  finish("Yarışmadan çekildin.");
+ }else startClock();
+}
+
+function half(){
+ if(!jokers.Half||locked||modalOpen)return;
+
+ jokers.Half=false;
+
+ removed=shuffle(options.map((_,i)=>i)
+ .filter(i=>options[i]!==current[2])).slice(0,2);
+
+ if(removed.includes(selected)){
+  selected=-1;
+  $("confirmBtn").disabled=true;
+ }
+
+ renderAnswers();
+ updateJokers();
+ effect("click");
+ message("İki yanlış seçenek elendi.");
+}
+
+function openModal(id){
+ pauseClock();
+ modalOpen=true;
+
+ $("timer").classList.remove("urgent");
+ $("confirmBtn").disabled=true;
+ $("withdrawBtn").disabled=true;
+
+ $(id).hidden=false;
+ renderAnswers();
+ updateJokers();
+}
+
+function closeModal(){
+ if(!$("phoneModal").hidden&&$("phoneClose").disabled)return;
+ if(!$("audienceModal").hidden&&$("audienceClose").disabled)return;
+
+ $("phoneModal").hidden=true;
+ $("audienceModal").hidden=true;
+
+ modalOpen=false;
+
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+
+ react("");
+ host("KARARINI VER ASLAN!");
+
+ $("confirmBtn").disabled=selected<0;
+ $("withdrawBtn").disabled=false;
+
+ renderAnswers();
+ updateJokers();
+ startClock();
+}
+
+function phone(){
+ if(!jokers.Phone||locked||modalOpen)return;
+
+ jokers.Phone=false;
+
+ $("phoneCircle").classList.add("ringing");
+ $("phoneStatus").textContent="Aranıyor...";
+ $("phoneAnswer").hidden=true;
+ $("equalizer").hidden=true;
+ $("phoneClose").disabled=true;
+
+ openModal("phoneModal");
+ react("calling");
+
+ effect("ring");
+ later(()=>effect("ring"),900);
+ later(()=>effect("ring"),1800);
+
+ const active=options.filter((_,i)=>!removed.includes(i));
+
+ const suggestion=Math.random()<(.97-index*.02)?
+ current[2]:shuffle(active)[0];
+
+ later(()=>{
+  $("phoneCircle").classList.remove("ringing");
+  $("phoneStatus").textContent="Bağlantı kuruldu";
+  $("equalizer").hidden=false;
+ },2700);
+
+ later(()=>{
+  const text="Bence doğru cevap "+suggestion+". Son karar senin Aslan!";
+
+  $("phoneAnswer").hidden=false;
+  $("phoneAnswer").textContent=text;
+
+  speak(text);
+  message("Telefon jokerinin tahmini: "+suggestion);
+ },4000);
+
+ later(()=>{
+  $("equalizer").hidden=true;
+  $("phoneStatus").textContent="Görüşme tamamlandı";
+  $("phoneClose").disabled=false;
+ },7500);
+}
+
+function audience(){
+ if(!jokers.Audience||locked||modalOpen)return;
+
+ jokers.Audience=false;
+
+ $("audienceStatus").textContent="Tribün oy kullanıyor...";
+ $("audienceAnswer").hidden=true;
+ $("audienceClose").disabled=true;
+
+ const active=options.map((_,i)=>i).filter(i=>!removed.includes(i));
+ const correct=options.indexOf(current[2]);
+ const votes=[0,0,0,0];
+
+ votes[correct]=Math.max(35,Math.min(94,85-index*3+Math.floor(Math.random()*10)));
+
+ let rest=100-votes[correct];
+
+ const others=active.filter(i=>i!==correct);
+
+ others.forEach((i,n)=>{
+  votes[i]=n===others.length-1?rest:Math.floor(Math.random()*(rest+1));
+  rest-=votes[i];
+ });
+
+ $("chart").innerHTML=votes.map((v,i)=>
+ '<div class="chartCol"><b id="vote'+i+'">%0</b>'+
+ '<div class="chartTrack"><div class="chartBar" id="bar'+i+'"></div></div>'+
+ '<b>'+"ABCD"[i]+'</b></div>'
+ ).join("");
+
+ openModal("audienceModal");
+ effect("tension");
+
+ later(()=>{
+  $("audienceStatus").textContent="Oylar hesaplanıyor...";
+
+  votes.forEach((v,i)=>{
+   $("bar"+i).style.height=v+"%";
+  });
+
+  for(let step=1;step<=20;step++){
+   later(()=>{
+    votes.forEach((v,i)=>{
+     $("vote"+i).textContent="%"+Math.round(v*step/20);
+    });
+   },step*75);
+  }
+ },1200);
+
+ later(()=>{
+  const top=votes.indexOf(Math.max(...votes));
+
+  $("audienceStatus").textContent="Oylama tamamlandı";
+  $("audienceAnswer").hidden=false;
+  $("audienceAnswer").textContent="Seyircinin tercihi: "+options[top];
+
+  message("Seyircinin tahmini: "+options[top]);
+
+  $("audienceClose").disabled=false;
+  effect("click");
+ },3000);
+}
+
+function changeQuestion(){
+ if(!jokers.Change||locked||modalOpen)return;
+
+ const pool=BANK[Math.floor(index/3)].filter(q=>!used.has(q[1]));
+
+ if(!pool.length)return;
+
+ jokers.Change=false;
+
+ const q=shuffle(pool)[0];
+
+ used.add(q[1]);
+ questions[index]=q;
+
+ loadQuestion();
+ message("Aynı seviyeden yeni soru hazırlandı.");
+}
+
+function renderLadder(){
+ let total=0;
+ const sums=POINTS.map(p=>total+=p);
+
+ $("ladder").innerHTML="";
+
+ for(let i=14;i>=0;i--){
+  const el=document.createElement("div");
+
+  el.className="step"+(i===index?" active":i<index?" passed":"");
+  el.innerHTML="<span>"+String(i+1).padStart(2,"0")+"</span><b>"+fmt(sums[i])+" P</b>";
+
+  $("ladder").appendChild(el);
+ }
+}
+
+function rank(n){
+ if(n>=10000)return ["Yaşayan Efsane","🏆"];
+ if(n>=7500)return ["Galatasaray Profesörü","👑"];
+ if(n>=5000)return ["Galatasaray Uzmanı","🎖️"];
+ if(n>=2500)return ["Fanatik Aslan","🦁"];
+ if(n>=1000)return ["Sıkı Hayran","🔥"];
+ return ["Galatasaray Taraftarı","⭐"];
+}
+
+function confetti(count){
+ for(let i=0;i<count;i++){
+  const el=document.createElement("div");
+  el.className="confetti";
+  el.style.left=Math.random()*100+"vw";
+  el.style.background=["#ffce32","#c50b31","#c9a14c"][i%3];
+  el.style.animationDelay=Math.random()*.7+"s";
+
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+ }
+}
+
+// TÜRKİYE SAATİNE GÖRE HAFTA VE AY
+
+function periodKeys(){
+ const parts=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Europe/Istanbul",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).formatToParts(new Date(now()));
+
+ const get=k=>parts.find(p=>p.type===k).value;
+
+ const year=Number(get("year"));
+ const month=Number(get("month"));
+ const day=Number(get("day"));
+
+ const d=new Date(Date.UTC(year,month-1,day));
+
+ d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));
+
+ return {
+  all:"all",
+  month:"month_"+year+"_"+String(month).padStart(2,"0"),
+  week:"week_"+d.toISOString().slice(0,10)
+ };
+}
+
+// FIREBASE PUAN KAYDI
+
+async function saveScore(result){
+ const keys=periodKeys();
+
+ const record={
+  name:player.name,
+  score:result.score,
+  duration:result.duration,
+  correct:result.correct,
+  updatedAt:firebase.database.ServerValue.TIMESTAMP
+ };
+
+ const jobs=Object.values(keys).map(key=>
+  db.ref(ROOT+"/scores/"+key+"/"+uid).transaction(old=>{
+
+   if(old&&(
+    old.score>record.score||
+    (old.score===record.score&&old.duration<=record.duration)
+   )){
+    return;
+   }
+
+   return record;
+
+  },undefined,false)
+ );
+
+ const results=await Promise.all(jobs);
+
+ return results.some(r=>r.committed);
+}
+
+async function finish(reason){
+ if(!playing)return;
+
+ playing=false;
+ locked=true;
+ saving=true;
+ round++;
+
+ stopClock();
+ clearPending();
+
+ modalOpen=false;
+
+ $("phoneModal").hidden=true;
+ $("audienceModal").hidden=true;
+
+ const duration=Math.max(1,Math.round(now()-startedAt));
+
+ const r=rank(score);
+
+ lastResult={
+  score,
+  correct:correctCount,
+  duration,
+  rank:r[0]
+ };
+
+ $("resultIcon").textContent=r[1];
+ $("resultRank").textContent=r[0];
+ $("resultScore").textContent=fmt(score);
+ $("resultText").textContent=correctCount+" / 15 doğru • "+reason;
+ $("saveStatus").textContent="Puanın Aslanlar Ligine kaydediliyor...";
+
+ screen("result");
+
+ host(score===10000?"YAŞAYAN EFSANESİN!":"TEKRAR BEKLERİM ASLAN!");
+
+ try{
+  const improved=await saveScore(lastResult);
+
+  $("saveStatus").textContent=improved?
+  "✓ Puanın kaydedildi! Yeni sıralamanı görebilirsin.":
+  "✓ Yarışma tamamlandı. Önceki yüksek rekorun korundu.";
+
+ }catch(e){
+  $("saveStatus").textContent="Puan kaydedilemedi: "+e.message;
+ }finally{
+  saving=false;
+ }
+}
+
+// CANLI PUAN TABLOSU
+
+function showLeague(){
+ if(!player||playing)return;
+
+ screen("league");
+ host("ASLANLAR LİGİ • ZİRVE YARIŞI");
+
+ setPeriod(period);
+}
+
+function setPeriod(p){
+ period=p;
+
+ ["Week","Month","All"].forEach(k=>{
+  $("tab"+k).classList.toggle("active",k.toLowerCase()===p);
+ });
+
+ detachLeague();
+
+ $("leagueStatus").textContent="Sıralama yükleniyor...";
+ $("podium").innerHTML="";
+ $("rankList").innerHTML="";
+
+ const key=periodKeys()[p];
+
+ leagueRef=db.ref(ROOT+"/scores/"+key);
+
+ leagueRef.on("value",snap=>{
+  const data=snap.val()||{};
+
+  const rows=Object.entries(data).map(([id,v])=>({
+   ...v,
+   uid:id
+  })).sort((a,b)=>
+   b.score-a.score||
+   a.duration-b.duration||
+   a.updatedAt-b.updatedAt||
+   a.uid.localeCompare(b.uid)
+  );
+
+  renderLeague(rows);
+
+ },err=>{
+  $("leagueStatus").textContent="Puan tablosu hatası: "+err.message;
+ });
+}
+
+function renderLeague(rows){
+ $("leagueStatus").textContent=rows.length?
+ rows.length+" yarışmacı • Canlı sıralama":
+ "Henüz bu dönemde yarışmacı yok.";
+
+ $("podium").innerHTML="";
+
+ const order=[1,0,2];
+ const medals=["👑","🥈","🥉"];
+ const heights=[110,82,62];
+
+ if(rows.length){
+  order.forEach(i=>{
+   const p=rows[i];
+   const el=document.createElement("div");
+
+   el.className="podiumItem";
+
+   if(!p){
+    el.innerHTML='<div class="podiumName">—</div>'+
+    '<div class="podiumBlock" style="height:'+heights[i]+'px">—</div>';
+   }else{
+    el.innerHTML=
+    '<div class="medal">'+medals[i]+'</div>'+
+    '<div class="avatar">🦁</div>'+
+    '<div class="podiumName">'+escapeHTML(p.name)+'</div>'+
+    '<div class="podiumBlock" style="height:'+heights[i]+'px">'+
+    '<b>'+fmt(p.score)+'</b><small>PUAN</small></div>';
+   }
+
+   $("podium").appendChild(el);
+  });
+ }
+
+ $("rankList").innerHTML="";
+
+ rows.slice(0,100).forEach((p,i)=>{
+  const el=document.createElement("div");
+  el.className="rankRow"+(p.uid===uid?" mine":"");
+
+  const seconds=Math.round(p.duration/1000);
+
+  el.innerHTML=
+   '<div class="rankNo">'+String(i+1).padStart(2,"0")+'</div>'+
+   '<div class="rankAvatar">🦁</div>'+
+   '<div class="rankName">'+escapeHTML(p.name)+
+   (p.uid===uid?" (Sen)":"")+
+   '<small>'+escapeHTML(rank(p.score)[0])+' • '+seconds+' sn</small></div>'+
+   '<div class="rankScore">'+fmt(p.score)+' P</div>';
+
+  $("rankList").appendChild(el);
+ });
+
+ const me=rows.findIndex(p=>p.uid===uid);
+
+ $("myRank").textContent=me>=0?
+ "Senin sıran: "+(me+1)+". • "+fmt(rows[me].score)+" puan":
+ "Henüz bu dönem için puanın yok.";
+}
+
+async function shareResult(){
+ if(!lastResult)return;
+
+ const text=
+ "🦁 WeAreGala | Aslanlar Ligi\n"+
+ "Yarışmacı: "+player.name+"\n"+
+ "🏆 Puan: "+fmt(lastResult.score)+" / 10.000\n"+
+ "✅ Doğru: "+lastResult.correct+" / 15\n"+
+ "🎖️ Rütbe: "+lastResult.rank+"\n"+
+ "#WeAreGala #Galatasaray";
+
+ try{
+  if(navigator.share){
+   await navigator.share({text});
+  }else if(navigator.clipboard){
+   await navigator.clipboard.writeText(text);
+   alert("Sonucun kopyalandı!");
+  }else prompt("Sonucunu kopyala:",text);
+
+ }catch(e){
+  if(e.name!=="AbortError")prompt("Sonucunu kopyala:",text);
+ }
+}
+
+init();
+</script>
+</body>
+</html>
