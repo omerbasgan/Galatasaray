@@ -9,8 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -33,7 +32,7 @@ body{
 button,input{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
-.app{width:94%;max-width:780px;margin:auto;padding:15px 0 90px}
+.app{width:94%;max-width:780px;margin:auto;padding:15px 0 95px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 .brand{
  font-size:34px;font-weight:900;font-style:italic;
@@ -53,7 +52,7 @@ h1{font-size:37px;font-weight:900;color:var(--gold)}
 }
 .primary{
  width:100%;border:0;border-radius:13px;padding:15px;
- background:var(--metal);color:white;font-size:13px;
+ background:var(--metal);color:#50380e;font-size:13px;
  font-weight:900;margin-top:13px;
  box-shadow:0 5px 15px #a47a2820;
 }
@@ -111,9 +110,7 @@ input:focus{border-color:var(--gold)}
 .progress{height:5px;background:#eee6d5;border-radius:10px;overflow:hidden;margin:12px 0}
 .progress div{height:100%;background:var(--metal);transition:width .4s}
 .category{text-align:center;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1.3px}
-.timer{
- position:relative;width:75px;height:75px;margin:12px auto;
-}
+.timer{position:relative;width:75px;height:75px;margin:12px auto}
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 .timer circle{fill:none;stroke-width:5}
 .timer .track{stroke:#f0e7d5}
@@ -168,13 +165,14 @@ input:focus{border-color:var(--gold)}
  border:1px solid var(--line);border-radius:12px;
  background:var(--soft);padding:12px;color:var(--gold);
  font-size:12px;font-weight:600;line-height:1.7;margin-top:12px;
+ overflow-wrap:anywhere;
 }
 .step{
  display:flex;justify-content:space-between;
  padding:9px 12px;font-size:11px;color:var(--muted);
  border-radius:9px;margin-top:4px;
 }
-.step.active{background:var(--metal);color:white;font-weight:900}
+.step.active{background:var(--metal);color:#50380e;font-weight:900}
 .step.passed{background:#e9f7ed;color:#27854b}
 .nav{
  position:fixed;bottom:0;left:0;right:0;
@@ -194,7 +192,7 @@ input:focus{border-color:var(--gold)}
  background:white;color:var(--gold);border-radius:10px;
  font-size:10px;font-weight:800;
 }
-.tabs button.active{background:var(--metal);color:white;border-color:transparent}
+.tabs button.active{background:var(--metal);color:#50380e;border-color:transparent}
 .podium{display:flex;align-items:flex-end;gap:7px;margin:20px 0}
 .podiumItem{flex:1;min-width:0;text-align:center}
 .podiumItem .medal{font-size:27px;margin-bottom:7px}
@@ -237,7 +235,7 @@ input:focus{border-color:var(--gold)}
 .modal{
  width:100%;max-width:390px;background:white;border-radius:25px;
  padding:23px;border:1px solid #d6b96d;text-align:center;
- animation:pop .3s ease;
+ animation:pop .3s ease;max-height:90vh;overflow:auto;
 }
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .phoneCircle{
@@ -336,8 +334,9 @@ footer{text-align:center;font-size:9px;color:var(--gold);letter-spacing:2px;marg
  Yarışmacı adını belirle. E-posta ve şifre gerekmez.
  </p>
  <input id="nameInput" maxlength="25" placeholder="Yarışmacı adın">
- <button class="primary" id="loginBtn" onclick="register()">LİGE KATIL</button>
+ <button class="primary" id="loginBtn" onclick="register()" disabled>LİGE KATIL</button>
  <div class="message" id="loginStatus">Firebase bağlantısı hazırlanıyor...</div>
+ <button class="secondary" id="retryBtn" onclick="location.reload()" style="margin-top:12px" hidden>TEKRAR BAĞLAN</button>
 </section>
 
 <section id="home" class="panel center" hidden>
@@ -350,7 +349,7 @@ footer{text-align:center;font-size:9px;color:var(--gold);letter-spacing:2px;marg
  <div class="stats">
   <div class="stat"><small>SORU</small><b>15</b></div>
   <div class="stat"><small>JOKER</small><b>4</b></div>
-  <div class="stat"><small>SORU HAVUZU</small><b id="bankCount">0</b></div>
+  <div class="stat"><small>SORU HAVUZU</small><b id="bankCount">75</b></div>
   <div class="stat"><small>REKORUN</small><b id="record">0</b></div>
  </div>
  <button class="primary" onclick="startGame()">YARIŞMAYA BAŞLA</button>
@@ -451,6 +450,7 @@ footer{text-align:center;font-size:9px;color:var(--gold);letter-spacing:2px;marg
  <div class="category">TOPLAM PUAN</div>
  <p class="muted" id="resultText" style="margin:15px 0"></p>
  <div class="message" id="saveStatus"></div>
+ <button class="secondary" id="retrySave" onclick="persistResult()" style="margin-top:10px" hidden>PUANI TEKRAR KAYDET</button>
  <button class="primary" onclick="showLeague()">🏆 PUAN TABLOSUNU GÖR</button>
  <button class="secondary" style="width:100%;margin-top:10px" onclick="startGame()">TEKRAR YARIŞ</button>
  <button class="secondary" style="width:100%;margin-top:10px" onclick="shareResult()">SONUCUMU PAYLAŞ</button>
@@ -500,21 +500,24 @@ footer{text-align:center;font-size:9px;color:var(--gold);letter-spacing:2px;marg
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString("tr-TR");
 
-const firebaseConfig={
- apiKey:"AIzaSyDKO1Ad8yZbXIU7ucAJ2BdN-KzRtM94Ghc",
- authDomain:"gshd-160b0.firebaseapp.com",
- databaseURL:"https://gshd-160b0-default-rtdb.firebaseio.com/",
- projectId:"gshd-160b0",
- storageBucket:"gshd-160b0.firebasestorage.app",
- messagingSenderId:"173069154492",
- appId:"1:173069154492:web:886b0de8b0c8fdddcc78b9"
+// DOĞRU FIREBASE PROJESİ
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC59qq7JGlnih47iWIxKm8csYnoE2mSFo8",
+  authDomain: "gshd-d7843.firebaseapp.com",
+  databaseURL: "https://gshd-d7843-default-rtdb.firebaseio.com",
+  projectId: "gshd-d7843",
+  storageBucket: "gshd-d7843.firebasestorage.app",
+  messagingSenderId: "458559276692",
+  appId: "1:458559276692:web:0a5711f682ff9241f65681",
+  measurementId: "G-L2SG09SQC4"
 };
+
+const ROOT="wearegalaQuiz";
 
 let db,auth,uid="",player=null;
 let ready=false,leagueRef=null,period="all";
 let serverOffset=0;
-
-const ROOT="wearegalaQuiz";
 
 function now(){
  return Date.now()+serverOffset;
@@ -542,12 +545,24 @@ function detachLeague(){
  }
 }
 
+function connectionError(e){
+ ready=false;
+ $("loginBtn").disabled=true;
+ $("retryBtn").hidden=false;
+ $("loginStatus").textContent=
+ "Bağlantı hatası: "+(e.message||e);
+}
+
 async function init(){
  $("loginBtn").disabled=true;
 
  try{
-  firebase.initializeApp(firebaseConfig,"wearegala");
-  const app=firebase.app("wearegala");
+  if(typeof firebase==="undefined"){
+   throw new Error("Firebase yüklenemedi. İnternet bağlantını kontrol et.");
+  }
+
+  const app=firebase.apps.find(a=>a.name==="wearegala")
+   ||firebase.initializeApp(firebaseConfig,"wearegala");
 
   auth=app.auth();
   db=app.database();
@@ -556,7 +571,11 @@ async function init(){
    serverOffset=Number(s.val())||0;
   });
 
-  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  try{
+   await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  }catch(e){
+   console.warn("Kalıcı oturum kullanılamıyor",e);
+  }
 
   auth.onAuthStateChanged(async user=>{
    try{
@@ -565,27 +584,30 @@ async function init(){
      return;
     }
 
+    await user.getIdToken();
+
     uid=user.uid;
 
     const snap=await db.ref(ROOT+"/users/"+uid).once("value");
 
     ready=true;
+    $("retryBtn").hidden=true;
 
     if(snap.exists()){
      player=snap.val();
      showHome();
     }else{
      $("loginBtn").disabled=false;
-     $("loginStatus").textContent="Bağlantı hazır. Yarışmacı adını yaz.";
+     $("loginStatus").textContent="✓ Bağlantı hazır. Yarışmacı adını yaz.";
     }
 
    }catch(e){
-    $("loginStatus").textContent="Bağlantı hatası: "+e.message;
+    connectionError(e);
    }
-  });
+  },connectionError);
 
  }catch(e){
-  $("loginStatus").textContent="Firebase hatası: "+e.message;
+  connectionError(e);
  }
 }
 
@@ -617,8 +639,7 @@ async function register(){
  }
 }
 
-// SORU HAVUZU
-// Kategori, soru, doğru cevap, üç yanlış cevap
+// 75 SORULUK GALATASARAY HAVUZU
 
 const BANK=[
 [
@@ -686,7 +707,7 @@ const BANK=[
 ["AVRUPA","2000 UEFA Kupası Leeds United deplasmanının skoru neydi?","2-2","1-1","0-0","3-3"],
 ["KARİYER","Hem Rangers hem Barcelona hem Galatasaray forması giyen Hollandalı kimdir?","Frank de Boer","Ronald de Boer","Jaap Stam","Van Bronckhorst"],
 ["TRANSFER","Marek Heinz hangi Alman kulübünden geldi?","Borussia Mönchengladbach","Hamburg","Köln","Schalke"],
-["KULÜP TARİHİ","Galatasaray'ın kurucularından ve ilk başkanı olan kişi kimdir?","Ali Sami Yen","Metin Oktay","Gündüz Kılıç","Yusuf Ziya Öniş"],
+["KULÜP TARİHİ","Galatasaray'ın 1959'daki ilk Milli Lig finalindeki rakibi kimdi?","Fenerbahçe","Beşiktaş","Altay","Göztepe"],
 ["AVRUPA","Galatasaray 2000 UEFA Süper Kupa finalini hangi takıma karşı kazandı?","Real Madrid","Valencia","Barcelona","Manchester United"]
 ],
 [
@@ -702,11 +723,13 @@ const BANK=[
 ["TARİH","1986-87 şampiyonluğuyla kaç yıllık hasret sona erdi?","14","10","12","16"],
 ["TRANSFER","Iulian Filipescu hangi Rumen kulübünden geldi?","Steaua Bükreş","Rapid Bükreş","Dinamo Bükreş","Craiova"],
 ["AVRUPA","1988-89 sezonunda Neuchâtel Xamax deplasmanında alınan yenilginin skoru neydi?","3-0","2-0","4-0","3-1"],
-["KARİYER","PSG ve Bordeaux forması da giymiş Brezilyalı Galatasaray forveti kimdir?","Christian","Mario Jardel","Fabio Pinto","Jo"],
+["KARİYER","Galatasaray'dan önce Porto'da gol krallıkları yaşayan Brezilyalı forvet kimdir?","Mario Jardel","Christian","Fabio Pinto","Jo"],
 ["TEKNİK DİREKTÖR","1986-87 şampiyonluğunda teknik direktör kimdi?","Jupp Derwall","Mustafa Denizli","Feldkamp","Brian Birch"],
 ["AVRUPA","2000 UEFA Kupası Mallorca deplasmanında Galatasaray kaç kaç kazandı?","4-1","3-1","2-0","3-0"]
 ]
 ];
+
+// TOPLAM TAM 10.000 PUAN
 
 const POINTS=[
 100,100,100,
@@ -864,7 +887,7 @@ async function showHome(){
  react("");
  host("YENİ BİR REKORA HAZIR MISIN?");
  $("welcome").textContent="Hoş geldin, "+player.name;
- $("bankCount").textContent=BANK.flat().length;
+ $("bankCount").textContent=BANK.reduce((n,g)=>n+g.length,0);
 
  try{
   const s=await db.ref(ROOT+"/scores/all/"+uid).once("value");
@@ -887,7 +910,7 @@ function startGame(){
  index=0;
  score=0;
  correctCount=0;
- startedAt=now();
+ startedAt=Date.now();
  playing=true;
  modalOpen=false;
 
@@ -1048,6 +1071,11 @@ function updateJokers(){
 
 function confirmAnswer(){
  if(selected<0||locked||modalOpen||!playing)return;
+
+ if(Date.now()>=deadline){
+  timeUp();
+  return;
+ }
 
  pauseClock();
  locked=true;
@@ -1346,15 +1374,15 @@ function confetti(count){
  }
 }
 
-// TÜRKİYE SAATİNE GÖRE HAFTA VE AY
+// TÜRKİYE SAATİNE GÖRE DÖNEMLER
 
-function periodKeys(){
+function periodKeys(timestamp=now()){
  const parts=new Intl.DateTimeFormat("en-CA",{
   timeZone:"Europe/Istanbul",
   year:"numeric",
   month:"2-digit",
   day:"2-digit"
- }).formatToParts(new Date(now()));
+ }).formatToParts(new Date(timestamp));
 
  const get=k=>parts.find(p=>p.type===k).value;
 
@@ -1373,10 +1401,10 @@ function periodKeys(){
  };
 }
 
-// FIREBASE PUAN KAYDI
+// SADECE WEAREGALA VERİ ALANINA KAYIT
 
 async function saveScore(result){
- const keys=periodKeys();
+ const keys=result.keys;
 
  const record={
   name:player.name,
@@ -1386,8 +1414,13 @@ async function saveScore(result){
   updatedAt:firebase.database.ServerValue.TIMESTAMP
  };
 
- const jobs=Object.values(keys).map(key=>
-  db.ref(ROOT+"/scores/"+key+"/"+uid).transaction(old=>{
+ const jobs=Object.values(keys).map(async key=>{
+  const ref=db.ref(ROOT+"/scores/"+key+"/"+uid);
+
+  // Transaction öncesinde mevcut rekoru oku.
+  await ref.once("value");
+
+  return ref.transaction(old=>{
 
    if(old&&(
     old.score>record.score||
@@ -1398,12 +1431,34 @@ async function saveScore(result){
 
    return record;
 
-  },undefined,false)
- );
+  },undefined,false);
+ });
 
  const results=await Promise.all(jobs);
 
  return results.some(r=>r.committed);
+}
+
+async function persistResult(){
+ if(!lastResult||saving)return;
+
+ saving=true;
+ $("retrySave").hidden=true;
+ $("saveStatus").textContent="Puanın Aslanlar Ligine kaydediliyor...";
+
+ try{
+  const improved=await saveScore(lastResult);
+
+  $("saveStatus").textContent=improved?
+  "✓ Puanın kaydedildi! Yeni sıralamanı görebilirsin.":
+  "✓ Önceki yüksek rekorun korundu.";
+
+ }catch(e){
+  $("saveStatus").textContent="Puan kaydedilemedi: "+e.message;
+  $("retrySave").hidden=false;
+ }finally{
+  saving=false;
+ }
 }
 
 async function finish(reason){
@@ -1411,7 +1466,6 @@ async function finish(reason){
 
  playing=false;
  locked=true;
- saving=true;
  round++;
 
  stopClock();
@@ -1422,7 +1476,7 @@ async function finish(reason){
  $("phoneModal").hidden=true;
  $("audienceModal").hidden=true;
 
- const duration=Math.max(1,Math.round(now()-startedAt));
+ const duration=Math.max(1,Math.round(Date.now()-startedAt));
 
  const r=rank(score);
 
@@ -1430,31 +1484,20 @@ async function finish(reason){
   score,
   correct:correctCount,
   duration,
-  rank:r[0]
+  rank:r[0],
+  keys:periodKeys()
  };
 
  $("resultIcon").textContent=r[1];
  $("resultRank").textContent=r[0];
  $("resultScore").textContent=fmt(score);
  $("resultText").textContent=correctCount+" / 15 doğru • "+reason;
- $("saveStatus").textContent="Puanın Aslanlar Ligine kaydediliyor...";
 
  screen("result");
 
  host(score===10000?"YAŞAYAN EFSANESİN!":"TEKRAR BEKLERİM ASLAN!");
 
- try{
-  const improved=await saveScore(lastResult);
-
-  $("saveStatus").textContent=improved?
-  "✓ Puanın kaydedildi! Yeni sıralamanı görebilirsin.":
-  "✓ Yarışma tamamlandı. Önceki yüksek rekorun korundu.";
-
- }catch(e){
-  $("saveStatus").textContent="Puan kaydedilemedi: "+e.message;
- }finally{
-  saving=false;
- }
+ await persistResult();
 }
 
 // CANLI PUAN TABLOSU
@@ -1480,6 +1523,7 @@ function setPeriod(p){
  $("leagueStatus").textContent="Sıralama yükleniyor...";
  $("podium").innerHTML="";
  $("rankList").innerHTML="";
+ $("myRank").textContent="Sıran hesaplanıyor...";
 
  const key=periodKeys()[p];
 
@@ -1502,6 +1546,7 @@ function setPeriod(p){
 
  },err=>{
   $("leagueStatus").textContent="Puan tablosu hatası: "+err.message;
+  $("myRank").textContent="Sıralama alınamadı.";
  });
 }
 
